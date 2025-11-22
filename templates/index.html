@@ -1,0 +1,64 @@
+<!doctype html>
+<html lang="ar">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width,initial-scale=1" />
+  <title>SlideGen — توليد PPTX</title>
+  <link rel="stylesheet" href="/static/style.css" />
+</head>
+<body>
+  <main class="container">
+    <h1>SlideGen — حول أي موضوع إلى شرائح PPTX</h1>
+
+    <form id="mainForm" method="post" action="/export">
+      <label for="text">اكتب الموضوع أو انسخ المقال:</label>
+      <textarea id="text" name="text" placeholder="ضع النص هنا..." rows="12"></textarea>
+
+      <div class="buttons">
+        <button type="button" id="previewBtn">معاينة</button>
+        <button type="submit" id="exportBtn">تنزيل PPTX</button>
+      </div>
+    </form>
+
+    <section id="preview" class="preview">
+      <!-- المعاينة تُعبأ ديناميكياً -->
+    </section>
+
+    <footer>
+      <p>مبني بـ Flask • python-pptx • picsum.photos</p>
+    </footer>
+  </main>
+
+<script>
+async function doPreview() {
+  const text = document.getElementById('text').value;
+  const res = await fetch('/preview', {
+    method: 'POST',
+    headers: {'Content-Type': 'application/json'},
+    body: JSON.stringify({text})
+  });
+  const data = await res.json();
+  const preview = document.getElementById('preview');
+  preview.innerHTML = '';
+  if (!data.slides || data.slides.length === 0) {
+    preview.innerHTML = '<p class="empty">لا توجد شرائح لعرضها.</p>';
+    return;
+  }
+  data.slides.forEach((s, idx) => {
+    const card = document.createElement('div');
+    card.className = 'slide-card';
+    card.innerHTML = `
+      <div class="slide-image"><img src="${s.image_url}" alt="image slide ${idx+1}"/></div>
+      <div class="slide-text">
+        <h3>${s.title}</h3>
+        <p>${s.body}</p>
+      </div>
+    `;
+    preview.appendChild(card);
+  });
+}
+
+document.getElementById('previewBtn').addEventListener('click', doPreview);
+</script>
+</body>
+</html>
